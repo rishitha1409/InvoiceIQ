@@ -257,7 +257,7 @@ The objective of InvoiceIQ is to demonstrate a human-in-the-loop invoice process
 - Backend: Java 21 with Spring Boot and Spring Data JPA.
 - Database: MySQL 8.4.
 - Build tool: Maven.
-- Spring Boot version: Refer to the version declared in `backend/pom.xml`.
+- Spring Boot version: 4.2.0.
 
 The frontend is organised as an Angular application, while the backend uses Spring Boot REST controllers, entities and repositories to handle invoice operations and database persistence.
 
