@@ -1,0 +1,146 @@
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <h2>◈ InvoiceIQ</h2>
+    <p class="side-label">WORKSPACE</p>
+    <div class="nav active">▣ &nbsp; Dashboard</div>
+    <div class="nav">▤ &nbsp; Invoices</div>
+    <div class="nav">⚙ &nbsp; Settings</div>
+    <div class="sidebar-bottom">AI-powered invoice processing</div>
+  </aside>
+
+  <main class="main">
+    <header>
+      <div>
+        <h1>Invoice Dashboard</h1>
+        <p>Manage, review and approve your invoices.</p>
+      </div>
+      <span class="user">RR &nbsp; Admin</span>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <span>Total Invoices</span>
+        <h2>{{ invoices.length }}</h2>
+      </div>
+      <div class="stat-card">
+        <span>Pending Review</span>
+        <h2>{{ pendingCount }}</h2>
+      </div>
+      <div class="stat-card">
+        <span>Approved</span>
+        <h2>{{ approvedCount }}</h2>
+      </div>
+    </section>
+
+    <section class="upload-card">
+      <div>
+        <h2>Upload an Invoice</h2>
+        <p>Upload a PDF, PNG or JPG file to begin AI extraction.</p>
+      </div>
+      <label class="upload-button">
+        + Upload Invoice
+        <input type="file" accept=".pdf,.png,.jpg,.jpeg"
+               (change)="uploadInvoice($event)">
+      </label>
+    </section>
+
+    <div *ngIf="loading" class="message loading">
+      Processing invoice... Please wait.
+    </div>
+    <div *ngIf="success" class="message success">{{ success }}</div>
+    <div *ngIf="error" class="message error">{{ error }}</div>
+
+    <section class="content-grid">
+      <div class="panel history">
+        <h2>Invoice History</h2>
+        <p class="muted">Select an invoice to review its details.</p>
+
+        <div *ngIf="invoices.length === 0" class="empty">
+          No invoices yet. Upload your first invoice.
+        </div>
+
+        <div *ngFor="let invoice of invoices"
+             class="invoice-item"
+             [class.selected]="selectedInvoice?.id === invoice.id"
+             (click)="selectInvoice(invoice)">
+          <div>
+            <strong>{{ invoice.vendorName }}</strong>
+            <p>{{ invoice.uploadedFileName }}</p>
+            <small>#{{ invoice.id }} · {{ invoice.invoiceDate }}</small>
+          </div>
+          <div class="item-right">
+            <strong>₹{{ invoice.amount }}</strong>
+            <span [class.approved]="invoice.status === 'APPROVED'"
+                  class="status">
+              {{ invoice.status === 'APPROVED' ? 'Approved' : 'Pending' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel review">
+        <ng-container *ngIf="selectedInvoice; else noSelection">
+          <div class="review-heading">
+            <div>
+              <h2>Review Invoice</h2>
+              <p class="muted">Verify extracted information before approval.</p>
+            </div>
+            <span class="status"
+                  [class.approved]="selectedInvoice.status === 'APPROVED'">
+              {{ selectedInvoice.status }}
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Vendor Name</label>
+            <input [(ngModel)]="selectedInvoice.vendorName"
+                   [disabled]="selectedInvoice.status === 'APPROVED'">
+            <small>Confidence: {{ selectedInvoice.vendorConfidence }}%</small>
+          </div>
+
+          <div class="field">
+            <label>Invoice Amount (₹)</label>
+            <input type="number" [(ngModel)]="selectedInvoice.amount"
+                   [disabled]="selectedInvoice.status === 'APPROVED'">
+            <small [class.low]="selectedInvoice.amountConfidence < 80">
+              Confidence: {{ selectedInvoice.amountConfidence }}%
+              <span *ngIf="selectedInvoice.amountConfidence < 80">
+                · Needs review
+              </span>
+            </small>
+          </div>
+
+          <div class="field">
+            <label>Invoice Date</label>
+            <input type="date" [(ngModel)]="selectedInvoice.invoiceDate"
+                   [disabled]="selectedInvoice.status === 'APPROVED'">
+            <small>Confidence: {{ selectedInvoice.dateConfidence }}%</small>
+          </div>
+
+          <div class="actions"
+               *ngIf="selectedInvoice.status !== 'APPROVED'">
+            <button class="secondary" (click)="retryInvoice()"
+                    [disabled]="loading">↻ Retry Extraction</button>
+            <button class="secondary" (click)="saveInvoice()"
+                    [disabled]="loading">Save Changes</button>
+            <button class="primary" (click)="approveInvoice()"
+                    [disabled]="loading">✓ Approve Invoice</button>
+          </div>
+
+          <p *ngIf="selectedInvoice.status === 'APPROVED'"
+             class="approved-note">
+            ✓ This invoice has been approved.
+          </p>
+        </ng-container>
+
+        <ng-template #noSelection>
+          <div class="empty large">
+            <h3>No invoice selected</h3>
+            <p>Upload an invoice or select one from your history.</p>
+          </div>
+        </ng-template>
+      </div>
+    </section>
+  </main>
+</div>
